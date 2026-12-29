@@ -122,6 +122,7 @@ local open = true
 
 Close_1.MouseButton1Click:Connect(function()
 	ScreenGui_1:Destroy()
+	getgenv().__LOADED = false
 end)
 
 Minimize_1.MouseButton1Click:Connect(function()
