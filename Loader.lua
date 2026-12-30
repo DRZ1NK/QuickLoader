@@ -24,7 +24,7 @@ local function notifications()
 	local lib = {}
 	local MAX = 5
 	local COLORS = {
-		info = Color3.fromRGB(91, 140, 255),
+		info = Color3.fromRGB(167, 139, 250),
 		success = Color3.fromRGB(61, 214, 140),
 		error = Color3.fromRGB(255, 93, 93),
 	}
@@ -74,8 +74,8 @@ local function notifications()
 			LayoutOrder = count,
 		}, holder)
 		new("UICorner", { CornerRadius = UDim.new(0, 10) }, toast)
-		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(36, 45, 72), Color3.fromRGB(18, 19, 24)) }, toast)
-		new("UIStroke", { Color = Color3.fromRGB(52, 56, 68) }, toast)
+		new("UIGradient", { Rotation = 0, Color = ColorSequence.new(Color3.fromRGB(30, 14, 50), Color3.fromRGB(9, 7, 13)) }, toast)
+		new("UIStroke", { Color = Color3.fromRGB(62, 44, 92) }, toast)
 		new("UIPadding", {
 			PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10),
 			PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12),
@@ -117,11 +117,11 @@ local lib, gui
 local function build()
 	lib = notifications()
 
-	local SURFACE = Color3.fromRGB(22, 24, 29)
-	local RAISED = Color3.fromRGB(34, 37, 45)
-	local HOVER = Color3.fromRGB(46, 51, 64)
+	local SURFACE = Color3.fromRGB(18, 13, 27)
+	local RAISED = Color3.fromRGB(36, 27, 52)
+	local HOVER = Color3.fromRGB(60, 40, 90)
 	local TEXT = Color3.fromRGB(242, 243, 245)
-	local MUTED = Color3.fromRGB(156, 163, 175)
+	local MUTED = Color3.fromRGB(163, 150, 185)
 
 	local function round(inst, r)
 		new("UICorner", { CornerRadius = UDim.new(0, r) }, inst)
@@ -144,8 +144,8 @@ local function build()
 		ClipsDescendants = true,
 	}, gui)
 	round(main, 12)
-	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(36, 45, 72), Color3.fromRGB(18, 19, 24)) }, main)
-	new("UIStroke", { Color = Color3.fromRGB(52, 56, 68) }, main)
+	new("UIGradient", { Rotation = 0, Color = ColorSequence.new(Color3.fromRGB(30, 14, 50), Color3.fromRGB(9, 7, 13)) }, main)
+	new("UIStroke", { Color = Color3.fromRGB(62, 44, 92) }, main)
 	new("UIDragDetector", {}, main)
 
 	new("TextLabel", {
