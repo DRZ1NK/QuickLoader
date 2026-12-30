@@ -1,181 +1,101 @@
-local function randomString(length)
-	local result = ""
-	for i = 1, length do
-		result = result .. string.char(math.random(97, 122))
-	end
-	return result
-end
-
-local lib = {}
 local TweenService = game:GetService("TweenService")
-
-local ScreenGui_1 = Instance.new("ScreenGui")
-local Main_1 = Instance.new("Frame")
-local Template_1 = Instance.new("Frame")
-local Title_1 = Instance.new("TextLabel")
-local UIStroke_1 = Instance.new("UIStroke")
-local Text_1 = Instance.new("TextLabel")
-local UIStroke_2 = Instance.new("UIStroke")
-local UIPadding_1 = Instance.new("UIPadding")
-local UIListLayout_1 = Instance.new("UIListLayout")
-local UIPadding_2 = Instance.new("UIPadding")
-
-local allInstances = {
-	ScreenGui_1,
-	Main_1,
-	Template_1,
-	Title_1,
-	UIStroke_1,
-	Text_1,
-	UIStroke_2,
-	UIPadding_1,
-	UIListLayout_1,
-	UIPadding_2
+local lib = {}
+local MAX = 5
+local COLORS = {
+	info = Color3.fromRGB(91, 140, 255),
+	success = Color3.fromRGB(61, 214, 140),
+	error = Color3.fromRGB(255, 93, 93),
 }
 
-for _, inst in ipairs(allInstances) do
-	inst.Name = randomString(15)
+local function new(class, props, parent)
+	local inst = Instance.new(class)
+	for k, v in pairs(props) do inst[k] = v end
+	inst.Parent = parent
+	return inst
 end
 
-ScreenGui_1.Parent = gethui()
+local function randomName()
+	local s = ""
+	for _ = 1, 15 do s = s .. string.char(math.random(97, 122)) end
+	return s
+end
 
-Main_1.BackgroundTransparency = 1
-Main_1.Name = "Main"
-Main_1.Parent = ScreenGui_1
-Main_1.Position = UDim2.new(0.8715739846229553, 0, 0, 0)
-Main_1.Size = UDim2.new(-0.03132341429591179, 204, 1, 0)
-Main_1.Selectable = false
+local gui = new("ScreenGui", { Name = randomName(), ResetOnSpawn = false, DisplayOrder = 10 }, gethui())
+local holder = new("Frame", {
+	BackgroundTransparency = 1,
+	AnchorPoint = Vector2.new(1, 1),
+	Position = UDim2.new(1, -12, 1, -12),
+	Size = UDim2.new(0, 270, 1, -24),
+}, gui)
+new("UIListLayout", {
+	Padding = UDim.new(0, 8),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+	VerticalAlignment = Enum.VerticalAlignment.Bottom,
+}, holder)
 
-Template_1.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-Template_1.BackgroundTransparency = 1
-Template_1.Name = "Template"
-Template_1.Parent = Main_1
-Template_1.Position = UDim2.new(0, 0, 0.8414442539215088, 0)
-Template_1.Size = UDim2.new(0, 200, 0, 101)
-Template_1.SizeConstraint = Enum.SizeConstraint.RelativeXX
-Template_1.Selectable = false
+local active, count = {}, 0
 
-Title_1.BackgroundTransparency = 1
-Title_1.Name = "Title"
-Title_1.Parent = Template_1
-Title_1.Size = UDim2.new(0, 200, 0, 22)
-Title_1.Selectable = false
-Title_1.Text = "Title"
-Title_1.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title_1.TextScaled = true
-Title_1.TextSize = 14
-Title_1.TextWrapped = true
+local function label(parent, order, text, font, color)
+	return new("TextLabel", {
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		LayoutOrder = order,
+		Text = text,
+		Font = font,
+		TextSize = 14,
+		TextColor3 = color,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	}, parent)
+end
 
-UIStroke_1.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-UIStroke_1.Color = Color3.fromRGB(255, 255, 255)
-UIStroke_1.Parent = Title_1
+function lib.makenotis(title, text, duration, kind)
+	duration = tonumber(duration) or 3
+	title = tostring(title)
+	kind = kind or (title == "Error" and "error") or "info"
+	if #active >= MAX then table.remove(active, 1):Destroy() end
 
-Text_1.BackgroundTransparency = 1
-Text_1.Name = "Text"
-Text_1.Parent = Template_1
-Text_1.Position = UDim2.new(0, 0, 0.23000000417232513, 0)
-Text_1.Size = UDim2.new(0, 200, 0, 78)
-Text_1.Selectable = false
-Text_1.Text = "Text"
-Text_1.TextColor3 = Color3.fromRGB(255, 255, 255)
-Text_1.TextSize = 14
-Text_1.TextWrapped = true
-Text_1.TextXAlignment = Enum.TextXAlignment.Left
-Text_1.TextYAlignment = Enum.TextYAlignment.Top
+	count += 1
+	local toast = new("Frame", {
+		BackgroundColor3 = Color3.fromRGB(22, 24, 29),
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		LayoutOrder = count,
+	}, holder)
+	new("UICorner", { CornerRadius = UDim.new(0, 10) }, toast)
+	new("UIStroke", { Color = Color3.fromRGB(52, 56, 68) }, toast)
+	new("UIPadding", {
+		PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10),
+		PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12),
+	}, toast)
+	new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, toast)
 
-UIStroke_2.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-UIStroke_2.Color = Color3.fromRGB(255, 255, 255)
-UIStroke_2.Parent = Text_1
+	local color = COLORS[kind] or COLORS.info
+	label(toast, 1, title, Enum.Font.GothamBold, color)
+	label(toast, 2, tostring(text):sub(1, 300), Enum.Font.Gotham, Color3.fromRGB(242, 243, 245))
+	local bar = new("Frame", {
+		BackgroundColor3 = color, BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 0, 2), LayoutOrder = 3,
+	}, toast)
 
-UIPadding_1.Parent = Text_1
-UIPadding_1.PaddingLeft = UDim.new(0, 3)
-UIPadding_1.PaddingTop = UDim.new(0, 2)
+	local scale = new("UIScale", { Scale = 0.85 }, toast)
+	TweenService:Create(scale, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	TweenService:Create(bar, TweenInfo.new(duration, Enum.EasingStyle.Linear), { Size = UDim2.new(0, 0, 0, 2) }):Play()
+	table.insert(active, toast)
 
-UIListLayout_1.Padding = UDim.new(0, 10)
-UIListLayout_1.Parent = Main_1
-UIListLayout_1.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout_1.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	task.delay(duration, function()
+		local i = table.find(active, toast)
+		if not i then return end
+		table.remove(active, i)
+		TweenService:Create(scale, TweenInfo.new(0.15), { Scale = 0 }):Play()
+		task.delay(0.15, function() toast:Destroy() end)
+	end)
+end
 
-UIPadding_2.Parent = Main_1
-UIPadding_2.PaddingBottom = UDim.new(0, 7)
-
-Template_1.Visible = false
-
-local activeNotifications = {}
-local MAX_NOTIFICATIONS = 6
-
-function lib.makenotis(title: string, text: string, duration: number)
-
-    if #activeNotifications >= MAX_NOTIFICATIONS then
-        local oldestNotif = table.remove(activeNotifications, 1)
-
-        if oldestNotif and oldestNotif.Parent then
-            oldestNotif:Destroy()
-        end
-    end
-
-    local Clone = Template_1:Clone()
-
-    Clone.Name = "Notification_" .. title
-
-    local Title = Clone:FindFirstChild("Title")
-    local Text = Clone:FindFirstChild("Text")
-
-    if not Title or not Text then
-        warn("Notification template is missing required labels")
-        Clone:Destroy()
-        return
-    end
-
-    local TitleStroke = Title:FindFirstChildWhichIsA("UIStroke")
-    local TextStroke = Text:FindFirstChildWhichIsA("UIStroke")
-
-    Title.Text = title
-    Text.Text = text
-
-    Clone.Parent = Main_1
-    Clone.Visible = true
-
-    table.insert(activeNotifications, Clone)
-
-    local tweenInfo = TweenInfo.new(
-        0.3,
-        Enum.EasingStyle.Quad,
-        Enum.EasingDirection.Out
-    )
-
-    local function tween(instance, properties)
-        if instance then
-            local t = TweenService:Create(instance, tweenInfo, properties)
-            t:Play()
-        end
-    end
-
-    tween(Clone, {BackgroundTransparency = 0.5})
-    tween(Title, {TextTransparency = 0})
-    tween(TitleStroke, {Transparency = 0})
-    tween(Text, {TextTransparency = 0})
-    tween(TextStroke, {Transparency = 0})
-
-    local function removeNotif()
-        local index = table.find(activeNotifications, Clone)
-
-        if index then
-            table.remove(activeNotifications, index)
-        end
-
-        tween(Clone, {BackgroundTransparency = 1})
-        tween(Title, {TextTransparency = 1})
-        tween(TitleStroke, {Transparency = 1})
-        tween(Text, {TextTransparency = 1})
-        tween(TextStroke, {Transparency = 1})
-
-        task.delay(0.3, function()
-            Clone:Destroy()
-        end)
-    end
-
-    task.delay(duration, removeNotif)
+function lib.destroy()
+	table.clear(active)
+	gui:Destroy()
 end
 
 return lib
