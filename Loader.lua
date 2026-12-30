@@ -1,170 +1,188 @@
-if getgenv().__LOADED then
+local env = getgenv()
+local current = env.__LOADED
+if current == true or (current and current.Parent) then
 	return warn("QuickLoader already loaded!")
 end
+env.__LOADED = true -- blocks a second run while this one is still downloading
 
-getgenv().__LOADED = true
+local lib, gui
 
-local lib = loadstring(game:HttpGet("https://raw.githubusercontent.com/DRZ1NK/QuickLoader/refs/heads/main/Lib.lua"))()
+local function build()
+	lib = loadstring(game:HttpGet("https://raw.githubusercontent.com/DRZ1NK/QuickLoader/refs/heads/main/Lib.lua"))()
+	local TweenService = game:GetService("TweenService")
 
-local ScreenGui_1 = Instance.new("ScreenGui")
-local Main_1 = Instance.new("Frame")
-local Name_1 = Instance.new("TextLabel")
-local UIPadding_1 = Instance.new("UIPadding")
-local UIDragDetector_1 = Instance.new("UIDragDetector")
-local Close_1 = Instance.new("TextButton")
-local UIStroke_1 = Instance.new("UIStroke")
-local UIStroke_2 = Instance.new("UIStroke")
-local Minimize_1 = Instance.new("TextButton")
-local UIStroke_3 = Instance.new("UIStroke")
-local Canvas_1 = Instance.new("CanvasGroup")
-local ScrollFrame_1 = Instance.new("ScrollingFrame")
-local UIListLayout_1 = Instance.new("UIListLayout")
-local UIStroke_5 = Instance.new("UIStroke")
+	local SURFACE = Color3.fromRGB(22, 24, 29)
+	local RAISED = Color3.fromRGB(34, 37, 45)
+	local HOVER = Color3.fromRGB(46, 51, 64)
+	local TEXT = Color3.fromRGB(242, 243, 245)
+	local MUTED = Color3.fromRGB(156, 163, 175)
 
-local function randomString(length)
-	local result = ""
-	for i = 1, length do
-		result = result .. string.char(math.random(97, 122))
+	local function new(class, props, parent)
+		local inst = Instance.new(class)
+		for k, v in pairs(props) do inst[k] = v end
+		inst.Parent = parent
+		return inst
 	end
-	return result
-end
-
-ScreenGui_1.Parent = gethui()
-ScreenGui_1.Name = randomString(15)
-
-Main_1.AnchorPoint = Vector2.new(0.5, 0.5)
-Main_1.BackgroundColor3 = Color3.fromRGB(90, 90, 90)
-Main_1.Name = "Main"
-Main_1.Parent = ScreenGui_1
-Main_1.Position = UDim2.new(0.49960845708847046, 0, 0.3198757767677307, 0)
-Main_1.Size = UDim2.new(0, 185, 0, 20)
-Main_1.ZIndex = 0
-Main_1.Selectable = false
-
-Name_1.BackgroundTransparency = 1
-Name_1.Name = "Name"
-Name_1.Parent = Main_1
-Name_1.Position = UDim2.new(0, 0, -0.007936508394777775, 0)
-Name_1.Size = UDim2.new(0, 145, 0, 22)
-Name_1.Selectable = false
-Name_1.Text = "Quick Loader"
-Name_1.TextScaled = true
-Name_1.TextSize = 14
-Name_1.TextWrapped = true
-
-UIPadding_1.Parent = Name_1
-UIPadding_1.PaddingBottom = UDim.new(0, 3)
-
-UIDragDetector_1.Parent = Main_1
-
-Close_1.BackgroundColor3 = Color3.fromRGB(125, 125, 125)
-Close_1.Name = "Close"
-Close_1.Parent = Main_1
-Close_1.Position = UDim2.new(0.8918918967247009, 0, 0, 0)
-Close_1.Size = UDim2.new(0, 20, 0, 20)
-Close_1.FontFace = Font.new("rbxasset://fonts/families/SourceSansPro.json", Enum.FontWeight.Bold, Enum.FontStyle.Normal)
-Close_1.Text = "X"
-Close_1.TextSize = 14
-
-UIStroke_1.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-UIStroke_1.Parent = Close_1
-
-UIStroke_2.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-UIStroke_2.Parent = Main_1
-
-Minimize_1.BackgroundColor3 = Color3.fromRGB(125, 125, 125)
-Minimize_1.Name = "Minimize"
-Minimize_1.Parent = Main_1
-Minimize_1.Position = UDim2.new(0.7837837934494019, 0, 0, 0)
-Minimize_1.Size = UDim2.new(0, 20, 0, 20)
-Minimize_1.FontFace = Font.new("rbxasset://fonts/families/SourceSansPro.json", Enum.FontWeight.Bold, Enum.FontStyle.Normal)
-Minimize_1.Text = "-"
-Minimize_1.TextScaled = true
-Minimize_1.TextSize = 30
-Minimize_1.TextWrapped = true
-
-UIStroke_3.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-UIStroke_3.Parent = Minimize_1
-
-Canvas_1.Parent = Main_1
-Canvas_1.Name = "Canvas"
-Canvas_1.Size = UDim2.new(0, 185, 0, 239)
-Canvas_1.Position = UDim2.new(0, 0, 1, 0)
-Canvas_1.BackgroundTransparency = 1
-Canvas_1.ClipsDescendants = true
-
-ScrollFrame_1.BackgroundColor3 = Color3.fromRGB(90, 90, 90)
-ScrollFrame_1.Name = "ScrollFrame"
-ScrollFrame_1.Parent = Canvas_1
-ScrollFrame_1.Size = UDim2.new(1, 0, 1, 0)
-ScrollFrame_1.ScrollBarImageTransparency = 1
-ScrollFrame_1.ScrollBarThickness = 0
-
-UIListLayout_1.Padding = UDim.new(0, 1)
-UIListLayout_1.Parent = ScrollFrame_1
-UIListLayout_1.SortOrder = Enum.SortOrder.LayoutOrder
-
-UIStroke_5.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-UIStroke_5.Parent = Canvas_1
-
-for _, descendant in ipairs(ScreenGui_1:GetDescendants()) do
-	if descendant:IsA("UIStroke") then
-		descendant.Color = Color3.fromRGB(0, 0, 0)
-	elseif descendant:IsA("TextLabel") or descendant:IsA("TextButton") then
-		descendant.TextColor3 = Color3.fromRGB(0, 0, 0)
+	local function round(inst, r)
+		new("UICorner", { CornerRadius = UDim.new(0, r) }, inst)
 	end
-end
-
-local TweenService = game:GetService("TweenService")
-local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
-
-local open = true
-
-Close_1.MouseButton1Click:Connect(function()
-	ScreenGui_1:Destroy()
-	getgenv().__LOADED = false
-end)
-
-Minimize_1.MouseButton1Click:Connect(function()
-	if open then
-		TweenService:Create(Canvas_1, tweenInfo, {Size = UDim2.new(0, 185, 0, 0), GroupTransparency = 1}):Play()
-		TweenService:Create(UIStroke_5, tweenInfo, {Transparency = 1}):Play()
-		open = false
-	else
-		TweenService:Create(Canvas_1, tweenInfo, {Size = UDim2.new(0, 185, 0, 239), GroupTransparency = 0}):Play()
-		TweenService:Create(UIStroke_5, tweenInfo, {Transparency = 0}):Play()
-		open = true
+	local function hover(btn, idle)
+		btn.MouseEnter:Connect(function() btn.BackgroundColor3 = HOVER end)
+		btn.MouseLeave:Connect(function() btn.BackgroundColor3 = idle end)
 	end
-end)
 
-local function CreateBtn(Name, Text, URL)
-	local button = Instance.new("TextButton")
-	button.Name = Name
-	button.Size = UDim2.new(0, 186, 0, 26)
-	button.Parent = ScrollFrame_1
-	button.Text = Text
-	button.TextScaled = true
-	button.BackgroundTransparency = 0.8
-	button.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-	button.TextColor3 = Color3.fromRGB(0, 0, 0)
+	local name = ""
+	for _ = 1, 15 do name = name .. string.char(math.random(97, 122)) end
+	gui = new("ScreenGui", { Name = name, ResetOnSpawn = false }, gethui())
 
-	local stroke = Instance.new("UIStroke")
-	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	stroke.Color = Color3.fromRGB(0, 0, 0)
-	stroke.Parent = button
+	local OPEN, CLOSED = UDim2.new(0, 240, 0, 300), UDim2.new(0, 240, 0, 40)
+	local main = new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0.5, -150),
+		Size = OPEN,
+		BackgroundColor3 = SURFACE,
+		ClipsDescendants = true,
+	}, gui)
+	round(main, 12)
+	new("UIStroke", { Color = Color3.fromRGB(52, 56, 68) }, main)
+	new("UIDragDetector", {}, main)
 
-	button.MouseButton1Click:Connect(function()
-		if URL ~= nil and URL ~= "" then
-			local success, err = pcall(function()
-				loadstring(game:HttpGet(URL))()
-			end)
-			if not success then
-				lib.makenotis("Error", "Failed to run script: " .. tostring(err), 3)
-			end
-		else
-			lib.makenotis("Error", "URL not found or incorrect", 2)
-		end
+	new("TextLabel", {
+		BackgroundTransparency = 1,
+		Position = UDim2.new(0, 14, 0, 0),
+		Size = UDim2.new(1, -90, 0, 40),
+		Text = "Quick Loader",
+		Font = Enum.Font.GothamBold,
+		TextSize = 15,
+		TextColor3 = TEXT,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	}, main)
+
+	local function headerButton(text, offset)
+		local b = new("TextButton", {
+			Position = UDim2.new(1, offset, 0, 6),
+			Size = UDim2.new(0, 28, 0, 28),
+			BackgroundColor3 = SURFACE,
+			AutoButtonColor = false,
+			Text = text,
+			Font = Enum.Font.GothamMedium,
+			TextSize = 18,
+			TextColor3 = MUTED,
+		}, main)
+		round(b, 8)
+		hover(b, SURFACE)
+		return b
+	end
+	local minimize = headerButton("–", -68)
+	local close = headerButton("×", -36)
+
+	local list = new("ScrollingFrame", {
+		Position = UDim2.new(0, 10, 0, 44),
+		Size = UDim2.new(1, -20, 1, -54),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		ScrollBarThickness = 3,
+		ScrollBarImageColor3 = MUTED,
+	}, main)
+	new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+	new("UIPadding", {
+		PaddingTop = UDim.new(0, 1), PaddingBottom = UDim.new(0, 1),
+		PaddingLeft = UDim.new(0, 1), PaddingRight = UDim.new(0, 6),
+	}, list)
+
+	local empty = new("TextLabel", {
+		BackgroundTransparency = 1,
+		Position = list.Position,
+		Size = list.Size,
+		Text = "No scripts yet.\nAdd one with AddButton(name, text, url).",
+		Font = Enum.Font.Gotham,
+		TextSize = 13,
+		TextColor3 = MUTED,
+		TextWrapped = true,
+	}, main)
+
+	local open = true
+	minimize.MouseButton1Click:Connect(function()
+		open = not open
+		minimize.Text = open and "–" or "+"
+		TweenService:Create(main, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { Size = open and OPEN or CLOSED }):Play()
 	end)
+	close.MouseButton1Click:Connect(function()
+		gui:Destroy()
+		if lib.destroy then lib.destroy() end
+		env.__LOADED = false
+	end)
+
+	local buttons, count = {}, 0
+
+	env.AddButton = function(id, text, url)
+		if not gui.Parent then return warn("QuickLoader is closed, run it again first") end
+		id = tostring(id or text)
+		text = tostring(text or id)
+
+		-- same name again replaces the button instead of adding a duplicate
+		local old, order = buttons[id], nil
+		if old then
+			order = old.LayoutOrder
+			old:Destroy()
+		else
+			count += 1
+			order = count
+		end
+		empty.Visible = false
+
+		local button = new("TextButton", {
+			Name = id,
+			LayoutOrder = order,
+			Size = UDim2.new(1, 0, 0, 36),
+			BackgroundColor3 = RAISED,
+			AutoButtonColor = false,
+			Text = text,
+			Font = Enum.Font.GothamMedium,
+			TextSize = 14,
+			TextColor3 = TEXT,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+		}, list)
+		round(button, 8)
+		hover(button, RAISED)
+		buttons[id] = button
+
+		local loading = false
+		button.MouseButton1Click:Connect(function()
+			if loading then return end
+			if type(url) ~= "string" or not url:match("^https?://") then
+				return lib.makenotis("Error", text .. " has no valid http(s) URL", 4, "error")
+			end
+			loading = true
+			button.Text = "Loading…"
+			local ok, result = pcall(function()
+				local fn, compileError = loadstring(game:HttpGet(url))
+				return fn or error(compileError, 0)
+			end)
+			loading = false
+			button.Text = text
+			local function fail(e)
+				lib.makenotis("Error", "Failed to run " .. text .. ": " .. tostring(e), 6, "error")
+			end
+			if not ok then return fail(result) end
+			lib.makenotis("Started", text, 2, "success")
+			task.spawn(function()
+				local ran, e = pcall(result)
+				if not ran then fail(e) end
+			end)
+		end)
+	end
+
+	env.__LOADED = gui
 end
 
-getgenv().AddButton = CreateBtn
+local ok, err = pcall(build)
+if not ok then
+	if gui then gui:Destroy() end
+	if lib and lib.destroy then lib.destroy() end
+	env.__LOADED = false
+	warn("QuickLoader failed to load: " .. tostring(err))
+end
