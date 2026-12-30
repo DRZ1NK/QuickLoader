@@ -105,60 +105,77 @@ local activeNotifications = {}
 local MAX_NOTIFICATIONS = 6
 
 function lib.makenotis(title: string, text: string, duration: number)
-	if #activeNotifications >= MAX_NOTIFICATIONS then
-		local oldestNotif = table.remove(activeNotifications, 1)
-		if oldestNotif and oldestNotif.Parent then
-			oldestNotif:Destroy()
-		end
-	end
 
-	local Clone = Template_1:Clone()
-	Clone.Name = "Notification_" .. title
-	Clone.Text.Text = text
-	Clone.Title.Text = title
-	Clone.Parent = Main_1
-	Clone.Visible = true
+    if #activeNotifications >= MAX_NOTIFICATIONS then
+        local oldestNotif = table.remove(activeNotifications, 1)
 
-	table.insert(activeNotifications, Clone)
+        if oldestNotif and oldestNotif.Parent then
+            oldestNotif:Destroy()
+        end
+    end
 
-	local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    local Clone = Template_1:Clone()
 
-	local tweenIn = TweenService:Create(Clone, tweenInfo, {BackgroundTransparency = 0.5})
-	local tweenInTitle = TweenService:Create(Clone.Title, tweenInfo, {TextTransparency = 0})
-	local tweenInTitleStroke = TweenService:Create(Clone.Title.UIStroke, tweenInfo, {Transparency = 0})
-	local tweenInText = TweenService:Create(Clone.Text, tweenInfo, {TextTransparency = 0})
-	local tweenInTextStroke = TweenService:Create(Clone.Text.UIStroke, tweenInfo, {Transparency = 0})
+    Clone.Name = "Notification_" .. title
 
-	tweenIn:Play()
-	tweenInTitle:Play()
-	tweenInTitleStroke:Play()
-	tweenInText:Play()
-	tweenInTextStroke:Play()
+    local Title = Clone:FindFirstChild("Title")
+    local Text = Clone:FindFirstChild("Text")
 
-	local function removeNotif()
-		local index = table.find(activeNotifications, Clone)
-		if index then
-			table.remove(activeNotifications, index)
-		end
+    if not Title or not Text then
+        warn("Notification template is missing required labels")
+        Clone:Destroy()
+        return
+    end
 
-		local tweenOut = TweenService:Create(Clone, tweenInfo, {BackgroundTransparency = 1})
-		local tweenOutTitle = TweenService:Create(Clone.Title, tweenInfo, {TextTransparency = 1})
-		local tweenOutTitleStroke = TweenService:Create(Clone.Title.UIStroke, tweenInfo, {Transparency = 1})
-		local tweenOutText = TweenService:Create(Clone.Text, tweenInfo, {TextTransparency = 1})
-		local tweenOutTextStroke = TweenService:Create(Clone.Text.UIStroke, tweenInfo, {Transparency = 1})
+    local TitleStroke = Title:FindFirstChildWhichIsA("UIStroke")
+    local TextStroke = Text:FindFirstChildWhichIsA("UIStroke")
 
-		tweenOut:Play()
-		tweenOutTitle:Play()
-		tweenOutTitleStroke:Play()
-		tweenOutText:Play()
-		tweenOutTextStroke:Play()
+    Title.Text = title
+    Text.Text = text
 
-		task.delay(0.3, function()
-			Clone:Destroy()
-		end)
-	end
+    Clone.Parent = Main_1
+    Clone.Visible = true
 
-	task.delay(duration, removeNotif)
+    table.insert(activeNotifications, Clone)
+
+    local tweenInfo = TweenInfo.new(
+        0.3,
+        Enum.EasingStyle.Quad,
+        Enum.EasingDirection.Out
+    )
+
+    local function tween(instance, properties)
+        if instance then
+            local t = TweenService:Create(instance, tweenInfo, properties)
+            t:Play()
+        end
+    end
+
+    tween(Clone, {BackgroundTransparency = 0.5})
+    tween(Title, {TextTransparency = 0})
+    tween(TitleStroke, {Transparency = 0})
+    tween(Text, {TextTransparency = 0})
+    tween(TextStroke, {Transparency = 0})
+
+    local function removeNotif()
+        local index = table.find(activeNotifications, Clone)
+
+        if index then
+            table.remove(activeNotifications, index)
+        end
+
+        tween(Clone, {BackgroundTransparency = 1})
+        tween(Title, {TextTransparency = 1})
+        tween(TitleStroke, {Transparency = 1})
+        tween(Text, {TextTransparency = 1})
+        tween(TextStroke, {Transparency = 1})
+
+        task.delay(0.3, function()
+            Clone:Destroy()
+        end)
+    end
+
+    task.delay(duration, removeNotif)
 end
 
 return lib
